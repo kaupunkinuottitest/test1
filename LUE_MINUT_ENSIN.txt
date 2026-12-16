@@ -1,0 +1,57 @@
+CITY SCORE — PWA FIELD TEST 02
+
+UUTTA VERSIOSSA 02 — GITHUB / JULKAISTUT SOUNDIT
+
+1. Tee BASE KIT ja mahdolliset AREA KITit Macilla. Vie kokonaisuus
+   EXPORT .cityprogram -painikkeella.
+2. Nimeä viety tiedosto program.cityprogram.
+3. Laita tiedosto GitHub Pages -sivuston julkaistuun kansioon, samaan
+   paikkaan kuin index.html. GitHubin commit/publish julkaisee tiedoston.
+   Erillistä samplekansiota ei tarvita; kaikki kitteihin ASSIGNATUT
+   samplet ovat tiedostossa. Käyttämätön samplepankki ei kuulu exportiin.
+4. Avaa sovellus iPhonen kotinäytöltä. SOUNDS-paneelin alussa näkyy
+   UPDATE SOUNDS ja AUTO UPDATE (oletuksena päällä).
+   Ensimmäinen lataus tallentaa programin IndexedDB:hen. START avaa äänen.
+5. Kun päivität soundit Macilla, exporttaa uusi program, nimeä samoin
+   ja korvaa GitHubissa vanha tiedosto. Odota Pages-julkaisua.
+   Seuraavassa käynnistyksessä PWA tarkistaa muutoksen kevyellä
+   HTTP HEAD -pyynnöllä. Jos palvelimen ETag tai Last-Modified + koko
+   osoittaa saman version, sampleja ei ladata uudelleen. Jos palvelin
+   ei anna näitä tunnisteita, UPDATE SOUNDS lataa tiedoston käsin.
+   UPDATE SOUNDS tekee aina uuden GET-latauksen, paitsi jos juuri
+   ladattu päivitys odottaa aktivointia paikallisen editoinnin takia.
+6. AUTO UPDATE OFF: käynnistyksessä avataan paikallinen tallennettu
+   program, eikä verkkosoundeja tarkisteta. UPDATE SOUNDS toimii silti.
+   Tallennetut omat kitit/programit, samplepankki ja reitit säilyvät
+   erillään julkaistusta kopiosta. Päivitys vaihtaa aktiivisen programin
+   ja sen asetukset; tallenna omat keskeneräiset muutokset ensin.
+7. Yhteyden tai latauksen epäonnistuessa viimeksi tallennettu kopio
+   säilyy. Virhe näkyy SOUNDS-paneelissa. Jos päivitys valmistuu kesken
+   oman editoinnin, se jää odottamaan UPDATE SOUNDS -painallusta.
+   Äänien päivitys voi aiheuttaa lyhyen katkon. Ääniformaattien
+   dekoodaus tapahtuu toistettaessa, aluekitit edelleen tarpeen mukaan.
+   Julkaistun programin ääniä ei tarvitse tuoda erikseen BANKiin.
+
+Huom: Julkisella Pages-sivustolla myös program ja sen samplet ovat
+julkisesti ladattavissa. Älä julkaise äänitiedostoja, joita et halua
+jakaa. Suuret tiedostot voivat ylittää GitHubin tiedostokokorajat.
+Tämä paketti ei sisällä omaa program.cityprogram-tiedostoa.
+
+ASENNUS OMILLE SIVUILLE
+1. Pura ZIP. Siirrä index.html, sw.js, manifest.webmanifest ja kolme icon-*.png-tiedostoa samaan verkkopalvelimen kansioon, esimerkiksi /cityscore/. Käytä HTTPS-yhteyttä (ei http eikä file://). Jos päivität versiosta 01, korvaa nämä kuusi tiedostoa ja säilytä sama URL. Omia sampleja, programia ja reittejä ei tarvitse poistaa.
+2. Avaa iPhonen Safarissa https://OMA-VERKKOTUNNUS/cityscore/ . Käytä omaa todellista osoitettasi. Macia ei tarvitse pitää päällä.
+3. Safari: Share / Jaa → Add to Home Screen / Lisää Koti-valikkoon (tarvittaessa Open as Web App). Käynnistä kuvakkeesta.
+4. Paina START. Salli sijainti ja varmista, että Precise Location / Tarkka sijainti on käytössä. Pidä näyttö päällä. Sovellus yrittää pyytää Screen Wake Lockia.
+5. SOUNDS → valitse kohde → sample-chip → BANK → IMPORT FILES. Voit valita monta tiedostoa; FOLDER toimii, jos selain tukee kansion valintaa. Valitse USE, säädä sample ja poista tarvittaessa mute. Tallenna kit/program.
+6. MOVE: GPS MODE seuraa itseäsi. HSL MODE seuraa valittua ajoneuvoa; BOARD NEAREST käyttää viimeistä GPS-fixiä ehdotukseen. GPS-tilassa HSL:n lähestymisäänet toimivat myös.
+7. ROUTES: RECORD, liiku, STOP. PLAY toistaa, EXPORT vie .cityroute-tiedoston ja IMPORT ROUTE tuo sen takaisin. Uusi tallenne sisältää smoothetun reitin lisäksi GPS-tarkkuuden ja GPS-tilassa myös raaka-fixit, mikä auttaa vertaamaan myöhempää natiiviversiota. Vanha route-formaatti pysyy yhteensopivana.
+
+PAIKALLINEN TALLENNUS
+BANK kopioi alkuperäiset tiedostot IndexedDB-tietokantaan. Vain tarvittava sample dekoodataan soitettaessa, monoksi. Samplet, kitit, programit ja reitit säilyvät samalla verkko-osoitteella selaimen tallennustilassa. Tila voidaan tyhjentää iOS:n tai selaimen toimesta, joten vie tärkeät .citykit/.cityprogram/.cityroute-tiedostot Filesiin. Safari ja kotinäytölle asennettu PWA voivat käyttää eri tallennustiloja: tuo samplet mieluiten suoraan asennettuun PWA:han.
+
+RAJAT
+Ei vielä natiivi äänimoottori. Näytön lukitus tai taustalle siirtyminen voi keskeyttää GPS:n ja äänen. PWA välimuistaa sovelluskuoren, ei koko Helsingin kartta- ja triggeriaineistoa. Kartta/OSM/HSL tarvitsevat verkkoyhteyden. GPS-tarkkuus riippuu vastaanotosta. Reittitoisto ei tallenna menneiden HSL-ajoneuvojen tapahtumia vaan käyttää nykyistä live-dataa. Pyöräillessä älä käytä puhelinta liikkeessä.
+
+Lähdekoodi perustuu CITY SCORE iOS FIELD TEST 01:n WebAudio-mobiilimoottoriin. Paikannuksen adapteri ja reittiformaatti mahdollistavat myöhemmän natiiviversion vertailun. HTTPS-palvelimen ja tiedostojen julkaisun tekee käyttäjä; tätä pakettia ei ole julkaistu verkkoon.
+
+TARKISTUS: HTML:n JavaScript ja service worker läpäisivät node --check -tarkistuksen. Päivityslogiikka testattiin Node-ympäristössä mallinnetulla verkolla ja tallennuksella: ensilataus, muuttumaton versio, uusi versio, offline, virheellinen tiedosto, myöhäinen päivitys kesken editoinnin, paikallisen kopion aktivointi ja puuttuva julkaisu. Chromiumin käynnistys ei onnistunut tässä ympäristössä (selainbinaari puuttuu). Todellista iPhone/PWA-, GitHub Pages-, GPS-, HSL- tai karttatestiä ei ole tehty.
