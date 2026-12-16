@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>CITY SCORE · PWA FIELD TEST 02</title>
+<title>CITY SCORE · PWA FIELD TEST 04</title>
 <meta name="theme-color" content="#090b0e">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -573,7 +573,12 @@ body.mobileCity{overflow:hidden;-webkit-text-size-adjust:100%;touch-action:manip
 .mobileSheet h2{font-size:15px;margin:0 0 10px;letter-spacing:.09em}.mobileSheet .row{margin-bottom:8px}.mobileSheet input[type=search]{width:100%;background:#090d11;color:white;border:1px solid #39444d;padding:10px;border-radius:5px}
 #mobileBankRows{margin-top:8px}.mobileBankRow{display:grid;grid-template-columns:42px minmax(0,1fr) 63px;gap:6px;align-items:center;padding:7px 0;border-top:1px solid #252d35}.mobileBankRow span{font-size:12px;overflow-wrap:anywhere}.mobileBankRow button{font-size:10px}.mobileRouteRow{display:grid;grid-template-columns:minmax(0,1fr) 62px 52px;gap:5px;align-items:center;padding:8px 0;border-top:1px solid #252d35}.mobileRouteRow span{font-size:12px;overflow-wrap:anywhere}
 #mobileBankTarget,#mobileRouteStatus,#mobileBankStatus{font-size:11px;color:#a6b3bd;margin:5px 0 9px}.mobileCity[data-view="map"] #mobileHead{opacity:.94}.mobileCity.fullMap #mobileHead,.mobileCity.fullMap #mobileNav{display:none}.mobileCity #mobileRestore{display:none}.mobileCity.fullMap #mobileRestore{display:block;position:absolute;top:calc(6px + env(safe-area-inset-top));right:8px;z-index:50;width:48px;min-height:40px;background:#0a1014c7;font-size:12px}
-#mobileSampleTools{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0}.mobileSettingsDetails>summary{cursor:pointer;padding:9px 0;color:#b9c9b2;font:11px Menlo,monospace;letter-spacing:.04em}.mobileSettingsDetails[open]>summary{margin-bottom:10px}.mobileCity #mobileEditQuick{display:grid;grid-template-columns:1fr 1fr;gap:7px;position:sticky;top:0;background:#11151a;z-index:3;padding:6px 0}
+#mobileSampleTools{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0}
+#editorPreviewPlay{width:100%;min-height:56px;margin:0 0 8px;padding:12px 10px;font:700 16px/1.1 Menlo,monospace;letter-spacing:.045em;background:#b8ff4d;color:#10170b;border:1px solid #b8ff4d;border-radius:6px}
+#editorPreviewPlay[aria-pressed="true"]{background:#ffca76;color:#191105;border-color:#ffca76}
+#editorPreviewPlay:disabled{background:#263025;border-color:#384b31;color:#8b9b80;opacity:1}
+#editorPreviewStatus{font-size:10px;color:#8fb0c1;margin:0 0 7px;min-height:0}
+#editorPreviewStatus:empty{display:none}.mobileSettingsDetails>summary{cursor:pointer;padding:9px 0;color:#b9c9b2;font:11px Menlo,monospace;letter-spacing:.04em}.mobileSettingsDetails[open]>summary{margin-bottom:10px}.mobileCity #mobileEditQuick{display:grid;grid-template-columns:1fr 1fr;gap:7px;position:sticky;top:0;background:#11151a;z-index:3;padding:6px 0}
 
 </style>
 </head>
@@ -600,6 +605,21 @@ body.mobileCity{overflow:hidden;-webkit-text-size-adjust:100%;touch-action:manip
 
       <div class="section">
         <h3>LOCATION / RIDE</h3><div class="row"><button id="mobileGPS">GPS MODE</button><button id="mobileHSL">HSL MODE</button></div><div class="row"><button id="mobileNearest">BOARD NEAREST</button><button id="mobileFullMap">FULL SCREEN</button></div><div id="mobileGPSStatus" class="small">GPS not started</div>
+        <div id="mobileHeadingControls" style="border-top:1px solid var(--line2);margin-top:8px;padding-top:8px">
+          <label class="caption" for="mobileHeadingSource">READ HEAD DIRECTION</label>
+          <select id="mobileHeadingSource"><option value="phone" selected>PHONE COMPASS / GYRO</option><option value="gps">GPS COURSE</option></select>
+          <div class="row" style="margin-top:6px"><button id="mobileEnableCompass" type="button">ENABLE COMPASS</button><button id="mobileAlignCompass" type="button">ALIGN TO GPS</button></div>
+          <div id="mobileCompassStatus" class="small" role="status" aria-live="polite">Enable phone orientation to turn in place.</div>
+          <details class="compactDetails">
+            <summary>COMPASS CALIBRATION / SMOOTHING</summary>
+            <label class="caption" for="mobileHeadingOffset">DIRECTION OFFSET <span class="value" id="mobileHeadingOffsetVal">0°</span></label>
+            <input id="mobileHeadingOffset" type="range" min="-180" max="180" step="1" value="0">
+            <button type="button" id="mobileResetCompass" style="width:100%;margin:5px 0">RESET OFFSET</button>
+            <label class="caption" for="mobileHeadingSmooth">HEADING SMOOTHING <span class="value" id="mobileHeadingSmoothVal">0.25 s</span></label>
+            <input id="mobileHeadingSmooth" type="range" min="0" max="2" step="0.05" value="0.25">
+            <div class="small">Point the phone forward in your normal holding position. Use ALIGN TO GPS when walking straight with a good GPS fix, or adjust the offset against the map. Magnetic interference can reduce compass accuracy.</div>
+          </details>
+        </div>
         <div class="row">
           <div><label class="caption">TYPE</label><select id="vehicleType"><option value="train">TRAIN</option><option value="bus" selected>BUS</option><option value="tram">TRAM</option><option value="metro">METRO</option><option value="ferry">FERRY</option></select></div>
           <div><label class="caption">LIVE VEHICLE</label><select id="vehicleSelect"><option value="">CONNECT HSL FIRST</option></select></div>
@@ -740,7 +760,9 @@ body.mobileCity{overflow:hidden;-webkit-text-size-adjust:100%;touch-action:manip
 <div class="editorTitle" id="editorTitle">OSM 01 — PARK</div>
 <div class="editorFile" id="editorFile">NO SAMPLE</div>
 </div>
-<div id="mobileSampleTools"><button id="mobileEditorBank">CHOOSE SAMPLE</button><button id="mobileEditorBack">SOUND OBJECTS</button></div><div class="waveWrap">
+<div id="mobileSampleTools"><button id="mobileEditorBank">CHOOSE SAMPLE</button><button id="mobileEditorBack">SOUND OBJECTS</button></div>
+<button id="editorPreviewPlay" type="button" aria-pressed="false" disabled>▶ PLAY SAMPLE</button>
+<div id="editorPreviewStatus" role="status" aria-live="polite"></div><div class="waveWrap">
 <canvas id="waveform"></canvas>
 <div class="waveLegend">START / END</div>
 <div class="waveHint">drag markers = trim · ⌘-drag waveform = move START–END window · background drag / scroll = move view</div>
@@ -1307,6 +1329,9 @@ body.mobileCity{overflow:hidden;-webkit-text-size-adjust:100%;touch-action:manip
   }
 
   let selectedSlotId="osm0";
+  let editorPreviewKey=null;
+  let editorPreviewBusy=false;
+  let auditionSerial=0;
 
   // Fixed raw-OSM physical categories.
   const learnedSlots = new Map();
@@ -6485,6 +6510,8 @@ function updateTravelMode(now){
       panNorm:clamp(Number(options.panNorm)||0,-1,1),
       stopped:false,
       forceOneShot:!!options.forceOneShot,
+      audition:!!options.audition,
+      bypassVinyl:!!options.bypassVinyl || !!options.audition,
       groupBaseKey:areaMeta.groupBaseKey||"",
       areaLayerId:areaMeta.areaLayerId||"base",
       areaWeight:clamp(Number(areaMeta.areaWeight) || 0,0,1),
@@ -6609,7 +6636,7 @@ function updateTravelMode(now){
     const tc=immediate?0.002:0.04;
 
     const level=clamp(v.level===undefined?1:v.level,0,1);
-    const vinylVolumeGain=effectiveVinylVolumeGain(slot);
+    const vinylVolumeGain=v.bypassVinyl?1:effectiveVinylVolumeGain(slot);
     const areaWeight=clamp(
       v.areaWeight===undefined ? 1 : Number(v.areaWeight),
       0,1
@@ -6633,6 +6660,7 @@ function updateTravelMode(now){
       const pitchRate=Math.pow(2,totalPitch/12);
 
       const transportRate=(
+        !v.bypassVinyl &&
         dynamicPitchEnabled &&
         $("vinylPitch")?.checked &&
         slotUsesVinylTransport(slot)
@@ -6851,24 +6879,90 @@ function updateTravelMode(now){
     for(const key of [...activeVoices.keys()]) stopVoice(key,0.04);
   }
 
+  function updateEditorPreviewUI(){
+    const button=$("editorPreviewPlay");
+    if(!button) return;
+    const playing=!!editorPreviewKey && activeVoices.has(editorPreviewKey);
+    button.disabled=editorPreviewBusy || (!playing && !getSlot(selectedSlotId)?.buffer);
+    button.textContent=playing?"■ STOP SAMPLE":editorPreviewBusy?"LOADING…":"▶ PLAY SAMPLE";
+    button.setAttribute("aria-pressed",String(playing));
+  }
+
+  function stopAuditions(){
+    ++auditionSerial;
+    editorPreviewBusy=false;
+    editorPreviewKey=null;
+    for(const [key,voice] of [...activeVoices]){
+      if(voice.audition) stopVoice(key,0.015);
+    }
+    updateEditorPreviewUI();
+  }
+
   async function previewSlot(slotId){
     const requested=getSlot(slotId);
     const slot=baseFallbackSlot(requested);
     if(!slot?.buffer) return;
-
-    if(!(await ensureAudio())) return;
-
-    const key=`preview:${voiceSerial++}`;
-    makeVoice(slot.id,key,{
+    stopAuditions();
+    const ticket=auditionSerial;
+    if(!(await ensureAudio()) || ticket!==auditionSerial) return;
+    createPhysicalVoice(slot.id,`preview:${voiceSerial++}`,slot,{
       forceOneShot:true,
       ignoreMute:true,
       ignoreArea:true,
+      audition:true,
       level:0.9,
       mapPitch:0,
       distancePitch:0,
       panNorm:0
-    });
+    },{areaLayerId:"base",areaWeight:1});
   }
+
+  async function toggleEditorPreview(){
+    if(editorPreviewKey && activeVoices.has(editorPreviewKey)){
+      stopAuditions();
+      $("editorPreviewStatus").textContent="";
+      return;
+    }
+    if(editorPreviewBusy) return;
+    const id=selectedSlotId;
+    if(!getSlot(id)?.buffer) return;
+    stopAuditions();
+    const ticket=auditionSerial;
+    editorPreviewBusy=true;
+    $("editorPreviewStatus").textContent="";
+    updateEditorPreviewUI();
+    try{
+      // Direct tap is a user gesture: wake WebAudio before any other await.
+      if(!(await ensureAudio())) throw Error("Audio unavailable");
+      if(ticket!==auditionSerial || selectedSlotId!==id) return;
+      if(audioCtx.state!=="running") throw Error("Audio is suspended. Tap START and check silent mode.");
+      const slot=getSlot(id);
+      if(!slot?.buffer) throw Error("No sample selected");
+      const key=`editor-preview:${voiceSerial++}`;
+      editorPreviewKey=key;
+      const voice=createPhysicalVoice(id,key,slot,{
+        forceOneShot:false, // The editor's LOOP switch controls audition looping.
+        ignoreMute:true,
+        ignoreArea:true,
+        audition:true,
+        level:1,
+        mapPitch:0,
+        distancePitch:0,
+        panNorm:0
+      },{areaLayerId:"base",areaWeight:1});
+      if(!voice) throw Error("Could not start sample");
+    }catch(err){
+      if(ticket===auditionSerial){
+        editorPreviewKey=null;
+        $("editorPreviewStatus").textContent=err.message;
+      }
+    }finally{
+      if(ticket===auditionSerial) editorPreviewBusy=false;
+      updateEditorPreviewUI();
+    }
+  }
+
+  $("editorPreviewPlay").addEventListener("click",toggleEditorPreview);
 
   function previewButtonHTML(slot){
     const playable=!!baseFallbackSlot(slot)?.buffer;
@@ -6935,6 +7029,7 @@ function updateTravelMode(now){
   function updateVoiceCount(){
     $("voiceCount").textContent=activeVoices.size;
     updatePlayingSlotVisuals();
+    updateEditorPreviewUI();
   }
 
   // ------------------------------------------------------------
@@ -7341,6 +7436,10 @@ function updateTravelMode(now){
   }
 
   function selectSlot(slotId){
+    if(slotId!==selectedSlotId){
+      stopAuditions();
+      $("editorPreviewStatus").textContent="";
+    }
     selectedSlotId=slotId;
     wavePanState=0;
 
@@ -7634,6 +7733,7 @@ function updateTravelMode(now){
   }
 
   function refreshEditor(){
+    updateEditorPreviewUI();
     const slot=getSlot(selectedSlotId);
     if(!slot) return;
 
@@ -10542,6 +10642,7 @@ function animationTick(now){
         });
       }
 
+      stopAuditions();
       stopAllVoices();
       initializeFixedRawSlots();
       for(const slot of getAllSoundSlots()){
@@ -12263,6 +12364,11 @@ function animationTick(now){
   // iOS field-test layer: native Core Location + portable V53 engine.
   let mobileMapGesture=false;
   let mobileMode="gps", mobileFix=null, mobileLastFix=null, mobileGPSWatch=null;
+  const MOBILE_HEADING_SETTINGS="cityscore.phone.heading.v1";
+  let mobileHeadingSource="phone",mobileHeadingOffset=0,mobileHeadingSmooth=.25;
+  let mobileCompassPermission="idle",mobileCompassListening=false,mobileCompassPending=false;
+  let mobileCompassReading=null,mobileCompassAbsoluteAt=-Infinity,mobileRelativeAnchor=0;
+  let mobileHeadingNote="",mobileHeadingNoteUntil=0,mobileGPSHolding=false;
   let mobileRouteRecord=null,mobileReplay=null,mobileShownRoute=null,mobileLastTick=0;
   let mobileRoutes=[], mobileBankItems=[],mobileBankPage=80,mobileBankBusy=false;
   let pwaBankDB=null,pwaWakeLock=null,pwaStarted=false,pwaGPSStale=false,pwaImporting=false;
@@ -12294,6 +12400,10 @@ function animationTick(now){
   const mobileNative=()=>!!window.webkit?.messageHandlers?.cityscore;
   function mobileSend(action,extra={}){if(mobileNative())window.webkit.messageHandlers.cityscore.postMessage({action,...extra});}
   function mobileView(view){
+    if(document.body.dataset.view==="sample" && view!=="sample"){
+      stopAuditions();
+      $("editorPreviewStatus").textContent="";
+    }
     document.body.classList.remove("fullMap");document.body.dataset.view=view;
     document.querySelectorAll("[data-mobile-view]").forEach(b=>b.classList.toggle("active",b.dataset.mobileView===view));
     if(view==="bank"){mobileBankPage=80;mobileDrawBank();}
@@ -12304,7 +12414,9 @@ function animationTick(now){
   function mobileSwitchMode(mode,stopReplay=true){
     if(stopReplay && mobileReplay){mobileReplay=null;}
     const previousMode=mobileMode;mobileMode=mode;
-    if(mode==="gps"&&previousMode!=="gps"){renderPos=null;mobileFix=null;mobileLastFix=null;pwaGPSStale=false;}
+    if(mode==="gps"&&previousMode!=="gps"){renderPos=null;mobileFix=null;mobileLastFix=null;pwaGPSStale=false;mobileGPSHolding=false;}
+    if(mode!=="gps")mobileStopCompass();
+    else if(mobileHeadingSource==="phone"&&mobileCompassPermission==="granted")mobileStartCompassListeners();
     stopAllVoices();triggerState.clear();approachState.clear();busPassState.clear();
     if(mode==="hsl"){
       mobileSend("stopGPS");if(mobileGPSWatch!==null){navigator.geolocation?.clearWatch(mobileGPSWatch);mobileGPSWatch=null;}
@@ -12327,30 +12439,200 @@ function animationTick(now){
       if(!hslConnected&&!hslClient)connectHSL();
     }
     $("mobileGPS").classList.toggle("active",mode==="gps");$("mobileHSL").classList.toggle("active",mode==="hsl");
+    mobileUpdateCompassUI(performance.now());
   }
   function mobileAngle(a,b,f){return (a+((((b-a)%360)+540)%360-180)*f+360)%360;}
+  function mobileWrapHeading(x){return ((x%360)+360)%360;}
+  function mobileSignedHeadingDelta(from,to){return ((to-from+540)%360+360)%360-180;}
+  function mobileScreenCompassCorrection(){
+    const legacy=window.orientation;
+    if(typeof legacy==="number"&&Number.isFinite(legacy))return legacy;
+    const angle=window.screen?.orientation?.angle;
+    return typeof angle==="number"&&Number.isFinite(angle)?angle:0;
+  }
+  function mobileCompassBase(){
+    if(!mobileCompassReading)return null;
+    return mobileWrapHeading(mobileCompassReading.heading+mobileScreenCompassCorrection()+
+      (mobileCompassReading.kind==="RELATIVE GYRO"?mobileRelativeAnchor:0));
+  }
+  function mobileHeadingTarget(course){
+    const base=mobileHeadingSource==="phone"&&mobileCompassListening?mobileCompassBase():null;
+    return base!==null?mobileWrapHeading(base+mobileHeadingOffset):mobileWrapHeading(Number(course)||0);
+  }
+  function mobileHeadingSmoothingFactor(dt){
+    return mobileHeadingSmooth<=0?1:1-Math.exp(-dt/mobileHeadingSmooth);
+  }
+  function mobileOrientationEvent(event){
+    if(mobileMode!=="gps"||mobileHeadingSource!=="phone"||!mobileCompassListening)return;
+    const now=performance.now();
+    const compass=event.webkitCompassHeading,accuracy=event.webkitCompassAccuracy;
+    let heading=null,kind="";
+    if(typeof compass==="number"&&Number.isFinite(compass)&&compass>=0&&
+       !(typeof accuracy==="number"&&Number.isFinite(accuracy)&&accuracy<0)){
+      // iOS supplies a north-referenced heading from its fused sensors.
+      heading=mobileWrapHeading(compass);kind="COMPASS";
+    }else if(typeof event.alpha==="number"&&Number.isFinite(event.alpha)){
+      if(event.absolute===true||event.type==="deviceorientationabsolute"){
+        heading=mobileWrapHeading(360-event.alpha);kind="ABSOLUTE";
+      }else{
+        // Arbitrary frame: use the gyro's changes, not its raw value as north.
+        // Prefer a healthy north-referenced sample over interleaved relative events.
+        if(now-mobileCompassAbsoluteAt<3500)return;
+        heading=mobileWrapHeading(360-event.alpha);kind="RELATIVE GYRO";
+      }
+    }
+    if(heading===null)return;
+    if(kind!=="RELATIVE GYRO")mobileCompassAbsoluteAt=now;
+    else if(mobileCompassReading?.kind!=="RELATIVE GYRO"){
+      const current=Number(lastHeadingForHead)||0;
+      mobileRelativeAnchor=mobileSignedHeadingDelta(heading+mobileScreenCompassCorrection(),current-mobileHeadingOffset);
+    }
+    mobileCompassReading={heading,kind,accuracy:kind==="COMPASS"&&typeof accuracy==="number"&&Number.isFinite(accuracy)?accuracy:null,at:now};
+  }
+  function mobileStopCompass(){
+    if(mobileCompassListening){
+      window.removeEventListener("deviceorientation",mobileOrientationEvent);
+      window.removeEventListener("deviceorientationabsolute",mobileOrientationEvent);
+    }
+    mobileCompassListening=false;
+    mobileCompassReading=null;
+    mobileCompassAbsoluteAt=-Infinity;
+    mobileRelativeAnchor=0;
+  }
+  function mobileStartCompassListeners(){
+    if(mobileMode!=="gps"||mobileHeadingSource!=="phone"||mobileCompassPermission!=="granted"||mobileCompassListening)return;
+    mobileCompassListening=true;
+    window.addEventListener("deviceorientation",mobileOrientationEvent);
+    window.addEventListener("deviceorientationabsolute",mobileOrientationEvent);
+  }
+  function mobileCompassMessage(message){
+    mobileHeadingNote=message;mobileHeadingNoteUntil=performance.now()+4500;
+    mobileUpdateCompassUI(performance.now());
+  }
+  async function mobileEnableCompass(){
+    if(mobileCompassPending)return;
+    if(!window.isSecureContext){mobileCompassPermission="unavailable";mobileCompassMessage("Compass needs HTTPS.");return;}
+    const API=window.DeviceOrientationEvent;
+    if(!API){mobileCompassPermission="unavailable";mobileCompassMessage("This browser has no orientation sensor API.");return;}
+    mobileHeadingSource="phone";
+    $("mobileHeadingSource").value="phone";
+    mobileSaveHeadingSettings();
+    if(mobileCompassPermission!=="granted"){
+      mobileCompassPending=true;
+      mobileUpdateCompassUI(performance.now());
+      try{
+        // Safari requires this call directly in a tap handler.
+        const permission=typeof API.requestPermission==="function"?await API.requestPermission(true):"granted";
+        mobileCompassPermission=permission==="granted"?"granted":"denied";
+      }catch(err){
+        mobileCompassPermission="denied";
+        mobileCompassMessage("Enable motion/orientation access in Safari, then retry.");
+      }finally{mobileCompassPending=false;}
+    }
+    if(mobileCompassPermission==="granted"){
+      mobileStopCompass();mobileStartCompassListeners();
+    }
+    mobileUpdateCompassUI(performance.now());
+  }
+  function mobileSaveHeadingSettings(){
+    try{localStorage.setItem(MOBILE_HEADING_SETTINGS,JSON.stringify({source:mobileHeadingSource,offset:mobileHeadingOffset,smoothing:mobileHeadingSmooth}));}catch(e){}
+  }
+  function mobileLoadHeadingSettings(){
+    try{
+      const data=JSON.parse(localStorage.getItem(MOBILE_HEADING_SETTINGS)||"null");
+      if(data?.source==="gps"||data?.source==="phone")mobileHeadingSource=data.source;
+      if(Number.isFinite(data?.offset))mobileHeadingOffset=clamp(data.offset,-180,180);
+      if(Number.isFinite(data?.smoothing))mobileHeadingSmooth=clamp(data.smoothing,0,2);
+    }catch(e){}
+    $("mobileHeadingSource").value=mobileHeadingSource;
+    $("mobileHeadingOffset").value=String(mobileHeadingOffset);
+    $("mobileHeadingSmooth").value=String(mobileHeadingSmooth);
+  }
+  function mobileCanAlignCompass(now){
+    return mobileMode==="gps"&&mobileCompassListening&&mobileCompassBase()!==null&&
+      !!mobileFix?.courseValid&&mobileFix.speed>=1&&mobileFix.accuracy<=40&&Number.isFinite(mobileFix.rawCourse)&&now-mobileFix.perf<10000;
+  }
+  function mobileAlignCompass(){
+    if(!mobileCanAlignCompass(performance.now())){
+      mobileCompassMessage("Walk straight with a good GPS fix to calibrate.");return;
+    }
+    mobileHeadingOffset=Math.round(mobileSignedHeadingDelta(mobileCompassBase(),mobileFix.rawCourse));
+    $("mobileHeadingOffset").value=String(mobileHeadingOffset);
+    mobileSaveHeadingSettings();
+    mobileCompassMessage("Aligned to GPS direction.");
+  }
+  function mobileUpdateCompassUI(now){
+    const phone=mobileHeadingSource==="phone",reading=mobileCompassReading;
+    $("mobileHeadingOffsetVal").textContent=(mobileHeadingOffset>0?"+":"")+Math.round(mobileHeadingOffset)+"°";
+    $("mobileHeadingSmoothVal").textContent=mobileHeadingSmooth.toFixed(2)+" s";
+    const start=$("mobileEnableCompass");
+    start.disabled=mobileCompassPending||!phone||mobileMode!=="gps";
+    $("mobileGPS").disabled=mobileCompassPending;
+    start.textContent=mobileCompassPending?"ALLOW ACCESS…":reading&&mobileCompassListening?"RECONNECT COMPASS":mobileCompassPermission==="denied"?"RETRY COMPASS":"ENABLE COMPASS";
+    $("mobileAlignCompass").disabled=!mobileCanAlignCompass(now);
+    let status;
+    if(mobileMode!=="gps")status="Compass applies to GPS mode only.";
+    else if(!phone)status="GPS COURSE · turns only when moving.";
+    else if(mobileCompassPending)status="Allow motion and orientation access.";
+    else if(mobileCompassPermission==="denied")status="Sensor permission denied · GPS course fallback.";
+    else if(mobileCompassPermission==="unavailable")status="Phone sensor unavailable · GPS course fallback.";
+    else if(reading&&mobileCompassListening){
+      const degree=Math.round(mobileHeadingTarget(mobileFix?.course??0))%360;
+      status=reading.kind+" · "+degree+"°";
+      if(reading.accuracy!==null)status+=" · ±"+Math.round(reading.accuracy)+"°"+(reading.accuracy>35?" · poor accuracy":"");
+      if(reading.kind==="RELATIVE GYRO")status+=" · align to GPS or adjust offset";
+    }else status=mobileCompassListening?"Waiting for sensor · GPS course fallback.":"ENABLE COMPASS · GPS course fallback.";
+    if(mobileHeadingNote&&now<mobileHeadingNoteUntil)status+=" · "+mobileHeadingNote;
+    if($("mobileCompassStatus").textContent!==status)$("mobileCompassStatus").textContent=status;
+  }
+  function mobileInitCompass(){
+    mobileLoadHeadingSettings();
+    $("mobileEnableCompass").onclick=()=>mobileEnableCompass();
+    $("mobileHeadingSource").onchange=()=>{
+      mobileHeadingSource=$("mobileHeadingSource").value==="gps"?"gps":"phone";
+      mobileSaveHeadingSettings();
+      if(mobileHeadingSource==="gps")mobileStopCompass();
+      else if(mobileMode==="gps")void mobileEnableCompass();
+      mobileUpdateCompassUI(performance.now());
+    };
+    $("mobileHeadingOffset").oninput=()=>{
+      mobileHeadingOffset=clamp(Number($("mobileHeadingOffset").value)||0,-180,180);
+      mobileSaveHeadingSettings();mobileUpdateCompassUI(performance.now());
+    };
+    $("mobileHeadingSmooth").oninput=()=>{
+      mobileHeadingSmooth=clamp(Number($("mobileHeadingSmooth").value)||0,0,2);
+      mobileSaveHeadingSettings();mobileUpdateCompassUI(performance.now());
+    };
+    $("mobileAlignCompass").onclick=mobileAlignCompass;
+    $("mobileResetCompass").onclick=()=>{
+      mobileHeadingOffset=0;$("mobileHeadingOffset").value="0";
+      mobileSaveHeadingSettings();mobileCompassMessage("Offset reset.");
+    };
+    mobileUpdateCompassUI(performance.now());
+  }
   function mobileBearing(a,b){const p=a.lat*Math.PI/180,q=b.lat*Math.PI/180,d=(b.lon-a.lon)*Math.PI/180;return (Math.atan2(Math.sin(d)*Math.cos(q),Math.cos(p)*Math.sin(q)-Math.sin(p)*Math.cos(q)*Math.cos(d))*180/Math.PI+360)%360;}
   function mobileAcceptFix(f){
     const lat=Number(f.lat),lon=Number(f.lon),acc=Number(f.accuracy),time=Number(f.time)||Date.now();
     if(!Number.isFinite(lat)||!Number.isFinite(lon)||Math.abs(lat)>90||Math.abs(lon)>180||!Number.isFinite(acc)||acc<0||Date.now()-time>20000)return;
     if(acc>100){$("mobileGPSStatus").textContent=`Waiting for accurate GPS · ±${Math.round(acc)} m`;return;}
     if(mobileLastFix&&time<=mobileLastFix.time)return;
-    const p={lat,lon,accuracy:acc,time,speed:Math.max(0,Number(f.speed)||0),course:null,perf:performance.now()};
-    if(f.course!==null&&Number.isFinite(Number(f.course))&&Number(f.course)>=0&&p.speed>0.8)p.course=Number(f.course);
+    const p={lat,lon,accuracy:acc,time,speed:Math.max(0,Number(f.speed)||0),course:null,courseValid:false,perf:performance.now()};
+    if(f.course!=null&&Number.isFinite(Number(f.course))&&Number(f.course)>=0&&p.speed>0.8){p.course=mobileWrapHeading(Number(f.course));p.courseValid=true;}
     if(mobileLastFix){const d=haversine(mobileLastFix.lat,mobileLastFix.lon,lat,lon),dt=(time-mobileLastFix.time)/1000;
       if(dt>0&&dt<15&&d>Math.max(100,dt*45+acc*2))return;
       if((f.speed===null||Number(f.speed)<0)&&dt>0&&d>Math.max(3,acc*.4))p.speed=Math.min(40,d/dt);
-      if(p.course===null&&p.speed>0.8&&d>Math.max(3,acc*.4))p.course=mobileBearing(mobileLastFix,p);
+      if(p.course===null&&p.speed>0.8&&d>Math.max(3,acc*.4)){p.course=mobileBearing(mobileLastFix,p);p.courseValid=true;}
     }
+    p.rawCourse=p.courseValid?p.course:null;
     const previous=mobileFix;
     if(p.course===null)p.course=previous?.course??lastHeadingForHead??0;
     else if(previous)p.course=mobileAngle(previous.course,p.course,clamp(p.speed/5,0.2,0.65));
     if(previous&&p.speed<0.7&&haversine(previous.lat,previous.lon,lat,lon)<Math.max(3,acc*.65)){p.lat=previous.lat;p.lon=previous.lon;}
-    mobileLastFix={lat,lon,time};mobileFix=p;pwaGPSStale=false;
+    mobileLastFix={lat,lon,time};mobileFix=p;pwaGPSStale=false;mobileGPSHolding=false;
     if(mobileMode==="gps"&&mobileRouteRecord&&!systemPaused){const r=mobileRouteRecord;r.fixes=r.fixes||[];r.fixes.push({lat,lon,accuracy:acc,time,speed:f.speed==null||Number(f.speed)<0?null:Number(f.speed),course:f.course==null||Number(f.course)<0?null:Number(f.course)});}
     $("mobileGPSStatus").textContent=`GPS ±${Math.round(acc)} m · ${(p.speed*3.6).toFixed(1)} km/h`;
     if(mobileMode!=="gps"||systemPaused)return;
-    if(!renderPos||haversine(renderPos[0],renderPos[1],lat,lon)>300){renderPos=[p.lat,p.lon];lastHeadingForHead=p.course;scanOSM(true);}
+    if(!renderPos||haversine(renderPos[0],renderPos[1],lat,lon)>300){renderPos=[p.lat,p.lon];lastHeadingForHead=mobileHeadingTarget(p.course);scanOSM(true);}
   }
   function mobileUpdateMovement(dt,now){
     if(systemPaused){if(mobileReplay){if(!mobileReplay.pausedAt)mobileReplay.pausedAt=now;}return;}
@@ -12368,10 +12650,23 @@ function animationTick(now){
     if(!p)return;
     if(!renderPos)renderPos=[p.lat,p.lon];
     const age=now-p.perf;
-    if(mobileMode==="gps"&&age>12000){if(!pwaGPSStale){pwaGPSStale=true;vehicleState.speed=0;stopAllVoices();triggerState.clear();approachState.clear();$("mobileGPSStatus").textContent="GPS signal stale — waiting for a fresh fix";}return;}
+    // A stationary, reasonably accurate last fix can be held for longer while
+    // the compass turns the read head. Mark held positions instead of claiming a fresh fix.
+    const holding=mobileMode==="gps"&&age>12000&&age<=60000&&p.speed<.7&&p.accuracy<=35&&mobileHeadingSource==="phone"&&mobileCompassListening&&mobileCompassReading!==null;
+    const desiredHeading=mobileMode==="gps"?mobileHeadingTarget(p.course):p.course;
+    lastHeadingForHead=mobileAngle(Number(lastHeadingForHead)||0,desiredHeading,
+      mobileMode==="replay"?1:mobileHeadingSource==="phone"&&mobileCompassListening&&mobileCompassReading?mobileHeadingSmoothingFactor(dt):1-Math.exp(-dt/.28));
+    if(mobileMode==="gps"&&age>12000&&!holding){
+      if(!pwaGPSStale){pwaGPSStale=true;mobileGPSHolding=false;vehicleState.speed=0;stopAllVoices();triggerState.clear();approachState.clear();$("mobileGPSStatus").textContent="GPS signal stale — waiting for a fresh fix";}
+      // Show compass direction at the last known point, but don't trigger unknown positions.
+      ensureVehicleMarker(renderPos[0],renderPos[1]);setTravellerMarkerVisibility();updateReadHeadMap();
+      return;
+    }
+    if(holding&&!mobileGPSHolding){
+      mobileGPSHolding=true;pwaGPSStale=false;$("mobileGPSStatus").textContent=`Holding last stationary fix · ±${Math.round(p.accuracy)} m`;
+    }
     const alpha=mobileMode==="replay"?1:1-Math.exp(-dt/.35);
     renderPos[0]=lerp(renderPos[0],p.lat,alpha);renderPos[1]=lerp(renderPos[1],p.lon,alpha);
-    lastHeadingForHead=mobileAngle(Number(lastHeadingForHead)||0,p.course,mobileMode==="replay"?1:1-Math.exp(-dt/.28));
     vehicleState.lat=renderPos[0];vehicleState.lon=renderPos[1];vehicleState.speed=age>8000?0:p.speed*3.6;vehicleState.accel=0;vehicleState.doors=null;vehicleState.mode=mobileMode;vehicleState.line=mobileMode.toUpperCase();vehicleState.veh=mobileMode.toUpperCase();
     ensureVehicleMarker(renderPos[0],renderPos[1]);
     if($("smoothFollow").checked&&map)updateFollowCamera(dt);else setTravellerMarkerVisibility();
@@ -12393,23 +12688,25 @@ function animationTick(now){
     if(now-mobileLastTick<350)return;mobileLastTick=now;
     for(const [k,until] of mobileStolenUntil)if(until<now)mobileStolenUntil.delete(k);
     const mode=mobileMode==="hsl"?(($("rideIdentity").textContent||"HSL")):mobileMode.toUpperCase();
-    $("mobileStatus").textContent=`${mobileRouteRecord?"● REC · ":""}${mode} · ${Math.round(Number(vehicleState.speed)||0)} km/h · ${activeVoices.size}/${$("mobileVoiceLimit").value} voices${mobileMode==="gps"?(pwaGPSStale?" · GPS LOST":mobileFix?` · ±${Math.round(mobileFix.accuracy)}m`:" · WAITING FOR GPS"):""}`;
+    const phoneActive=mobileMode==="gps"&&mobileHeadingSource==="phone"&&mobileCompassListening&&mobileCompassReading;
+    $("mobileStatus").textContent=`${mobileRouteRecord?"● REC · ":""}${mode} · ${Math.round(Number(vehicleState.speed)||0)} km/h · ${activeVoices.size}/${$("mobileVoiceLimit").value} voices${mobileMode==="gps"?(pwaGPSStale?" · GPS LOST":mobileFix?` · ${mobileGPSHolding?"HOLD ":""}±${Math.round(mobileFix.accuracy)}m`:" · WAITING FOR GPS"):""}${phoneActive?` · ${Math.round(lastHeadingForHead)%360}°`:""}`;
+    mobileUpdateCompassUI(now);
     $("mobilePause").textContent=systemPaused?"RESUME":"PAUSE";
   }
   function mobileVoicePriority(v){return (Number(v?.level??1)||0)*(Number(v?.areaWeight??1)||0)*dbToGain(Number(v?.slotState?.volume??-6));}
   function mobileKillVoice(key){const v=activeVoices.get(key);if(!v)return;const keys=v.groupBaseKey&&v.voiceKey===v.groupBaseKey?[...activeVoices].filter(([,x])=>x.groupBaseKey===v.groupBaseKey).map(([k])=>k):[key];for(const k of keys){const a=activeVoices.get(k);if(!a)continue;mobileStolenUntil.set(k,performance.now()+800);try{const t=audioCtx.currentTime;a.envGain.gain.cancelScheduledValues(t);a.envGain.gain.setTargetAtTime(0.00001,t,.008);a.source.stop(t+.04);}catch(e){}a.stopped=true;activeVoices.delete(k);}updateVoiceCount();}
-  function mobileReserveVoice(key,slot,options,meta){const limit=clamp(Number($("mobileVoiceLimit").value)||32,1,32);if(activeVoices.size<limit)return true;const now=performance.now();if((mobileStolenUntil.get(key)||0)>now)return false;const eligible=[...activeVoices].filter(([,v])=>!meta.groupBaseKey||v.groupBaseKey!==meta.groupBaseKey).sort((a,b)=>mobileVoicePriority(a[1])-mobileVoicePriority(b[1]));if(!eligible.length)return false;const [k,v]=eligible[0];const score=(options.level??1)*(meta.areaWeight??1)*dbToGain(Number(slot.volume)||0);if(!options.forceOneShot&&score<mobileVoicePriority(v)*1.05)return false;mobileKillVoice(k);return activeVoices.size<limit;}
+  function mobileReserveVoice(key,slot,options,meta){const limit=clamp(Number($("mobileVoiceLimit").value)||32,1,32);if(activeVoices.size<limit)return true;const now=performance.now();if((mobileStolenUntil.get(key)||0)>now)return false;const eligible=[...activeVoices].filter(([,v])=>(options.audition||!v.audition)&&(!meta.groupBaseKey||v.groupBaseKey!==meta.groupBaseKey)).sort((a,b)=>mobileVoicePriority(a[1])-mobileVoicePriority(b[1]));if(!eligible.length)return false;const [k,v]=eligible[0];const score=(options.level??1)*(meta.areaWeight??1)*dbToGain(Number(slot.volume)||0);if(!options.audition&&!options.forceOneShot&&score<mobileVoicePriority(v)*1.05)return false;mobileKillVoice(k);return activeVoices.size<limit;}
   function mobileUpdateSoundSettings(){const limit=clamp(Number($("mobileVoiceLimit").value)||32,1,32);$("mobileVoiceValue").textContent=String(limit);$("mobilePanValue").textContent=Number($("mobilePanSmoothing").value).toFixed(1)+" s";while(activeVoices.size>limit){const sorted=[...activeVoices].sort((a,b)=>mobileVoicePriority(a[1])-mobileVoicePriority(b[1]));if(!sorted.length)break;mobileKillVoice(sorted[0][0]);}}
   function mobileDrawBank(){const selected=getSlot(selectedSlotId);$("mobileBankTarget").textContent=`ASSIGN TO: ${selected?.label||"—"}`;const holder=$("mobileBankRows");holder.replaceChildren();const q=$("mobileBankSearch").value.toLowerCase();const found=mobileBankItems.filter(x=>x.name.toLowerCase().includes(q));$("mobileBankStatus").textContent=`${found.length} / ${mobileBankItems.length} samples · decoded on demand · mono`;for(const item of found.slice(0,mobileBankPage)){const row=document.createElement("div");row.className="mobileBankRow";const play=document.createElement("button");play.textContent="▶";play.onclick=()=>mobileUseBank(item,false);const name=document.createElement("span");name.textContent=item.name;const set=document.createElement("button");set.textContent="USE";set.onclick=()=>mobileUseBank(item,true);row.append(play,name,set);holder.append(row);}$("mobileBankMore").hidden=found.length<=mobileBankPage;}
   async function mobileGetBankAudio(item){if(mobileFileCache.has(item.id)){const a=mobileFileCache.get(item.id);mobileFileCache.delete(item.id);mobileFileCache.set(item.id,a);return a;}const file=mobileBankMemory.get(item.id)||(!mobileNative()?await pwaBankRead("audio",item.id):null);const arr=file?await file.arrayBuffer():await (async()=>{if(!mobileNative())throw Error("Local sample missing. Import it again.");const r=await fetch("/bank/"+encodeURIComponent(item.id));if(!r.ok)throw Error("Sample not available");return r.arrayBuffer();})();const buffer=await decodeMobileMono(arr);const a={buffer,arr};mobileFileCache.set(item.id,a);while(mobileFileCache.size>8)mobileFileCache.delete(mobileFileCache.keys().next().value);return a;}
-  async function mobileUseBank(item,assign){if(mobileBankBusy)return;mobileBankBusy=true;const id=selectedSlotId;try{if(!(await ensureAudio()))return;const a=await mobileGetBankAudio(item);if(assign){const slot=getSlot(id);if(!slot)throw Error("Choose a sound object first");if(slot.kind==="child"&&!slot.buffer){const parent=parentSlotFor(slot);if(parent)for(const field of ["loop","attack","decay","sustain","release","pitch","pitchStepped","dynamicPitch","scaleQuantize","distancePitchRange","volume","cutoffNorm","muted","autoLoop"])slot[field]=parent[field];}for(const [k,v] of [...activeVoices])if(v.slotId===id)stopVoice(k,.03);slot.buffer=a.buffer;slot.rawAudioData=a.arr;slot.fileName=item.name;slot.start=0;slot.end=a.buffer.duration;slot.poolSampleId=item.id;slot.muted=false;selectSlot(id);rebuildSlotRows();refreshEditor();mobileView("sample");}else{for(const k of [...activeVoices.keys()])if(k.startsWith("bank-preview:"))stopVoice(k,.025);const slot={...makeSlot(id,item.name,"preview"),buffer:a.buffer,enabled:true,muted:false,volume:-6,start:0,end:a.buffer.duration};createPhysicalVoice(id,"bank-preview:"+voiceSerial++,slot,{forceOneShot:true,ignoreMute:true,ignoreArea:true,level:1},{areaWeight:1});}}catch(e){$("mobileBankStatus").textContent="Sample error: "+e.message;}finally{mobileBankBusy=false;}}
+  async function mobileUseBank(item,assign){if(mobileBankBusy)return;mobileBankBusy=true;const id=selectedSlotId;try{if(!(await ensureAudio()))return;const a=await mobileGetBankAudio(item);if(assign){const slot=getSlot(id);if(!slot)throw Error("Choose a sound object first");if(slot.kind==="child"&&!slot.buffer){const parent=parentSlotFor(slot);if(parent)for(const field of ["loop","attack","decay","sustain","release","pitch","pitchStepped","dynamicPitch","scaleQuantize","distancePitchRange","volume","cutoffNorm","muted","autoLoop"])slot[field]=parent[field];}for(const [k,v] of [...activeVoices])if(v.slotId===id)stopVoice(k,.03);slot.buffer=a.buffer;slot.rawAudioData=a.arr;slot.fileName=item.name;slot.start=0;slot.end=a.buffer.duration;slot.poolSampleId=item.id;slot.muted=false;selectSlot(id);rebuildSlotRows();refreshEditor();mobileView("sample");}else{stopAuditions();const slot={...makeSlot(id,item.name,"preview"),buffer:a.buffer,enabled:true,muted:false,volume:-6,start:0,end:a.buffer.duration};createPhysicalVoice(id,"bank-preview:"+voiceSerial++,slot,{forceOneShot:true,ignoreMute:true,ignoreArea:true,audition:true,level:1},{areaWeight:1});}}catch(e){$("mobileBankStatus").textContent="Sample error: "+e.message;}finally{mobileBankBusy=false;}}
   window.cityNativeEvent=function(e){if(e.type==="location")mobileAcceptFix(e);else if(e.type==="locationStatus")$("mobileGPSStatus").textContent=e.message||"GPS status";else if(e.type==="bank"){mobileBankItems=Array.isArray(e.items)?e.items:[];mobileDrawBank();}else if(e.type==="error"){$("mobileBankStatus").textContent=e.message;$("mobileRouteStatus").textContent=e.message;}else if(e.type==="importing")$("mobileBankStatus").textContent=e.message;};
   function mobileInit(){
     $("terrainEnabled").checked=false;$("buildings3DEnabled").checked=false;$("cameraMode").value="top";$("cameraMode").closest(".section")?.querySelectorAll("details").forEach(d=>{if(/3D TERRAIN/i.test(d.querySelector("summary")?.textContent||""))d.classList.add("mobile3DHidden");});
     try{mobileRoutes=JSON.parse(localStorage.getItem("cityscore.routes.v1")||"[]").filter(mobileValidRoute);const d=JSON.parse(localStorage.getItem("cityscore.route.draft")||"null");if(mobileValidRoute(d)){d.name+=" (recovered)";mobileRoutes.unshift(d);mobileSaveRoutes();localStorage.removeItem("cityscore.route.draft");}}catch(e){}
     document.querySelectorAll("[data-mobile-view]").forEach(b=>b.addEventListener("click",()=>mobileView(b.dataset.mobileView)));
     $("mobileAudio").onclick=async()=>{pwaStarted=true;pwaKeepAwake();if(await ensureAudio()){await programStartupReady;await activatePendingProgramBase();$("mobileAudio").textContent="AUDIO ON";if(!hslClient)connectHSL();if(mobileMode==="gps")mobileSwitchMode("gps");}};
-    $("mobilePause").onclick=()=>$("pauseSystem").click();$("mobileGPS").onclick=()=>{mobileSwitchMode("gps");mobileView("map");};$("mobileHSL").onclick=()=>mobileSwitchMode("hsl");
+    $("mobilePause").onclick=()=>$("pauseSystem").click();$("mobileGPS").onclick=async()=>{if(mobileHeadingSource==="phone"&&mobileCompassPermission!=="granted"){await mobileEnableCompass();}mobileSwitchMode("gps");mobileView("map");};$("mobileHSL").onclick=()=>mobileSwitchMode("hsl");
     $("mobileNearest").onclick=()=>{if(!mobileFix){$("mobileGPSStatus").textContent="Get a GPS fix first.";return;}let best=null;for(const [k,v] of allVehicles){if(performance.now()-v.lastSeen>10000||!Number.isFinite(v.lat)||!Number.isFinite(v.lon)||v.mode!==$("vehicleType").value)continue;const d=haversine(mobileFix.lat,mobileFix.lon,v.lat,v.lon);if(!best||d<best.d)best={k,d};}if(best&&best.d<=100){followVehicleKey(best.k,"gps-board");mobileView("map");}else $("mobileGPSStatus").textContent="No matching vehicle within 100 m. Choose vehicle manually.";};
     $("mobileFullMap").onclick=()=>{mobileView("map");document.body.classList.add("fullMap");};$("mobileRestore").onclick=()=>document.body.classList.remove("fullMap");
     $("mobileVoiceLimit").oninput=mobileUpdateSoundSettings;$("mobilePanSmoothing").oninput=mobileUpdateSoundSettings;
@@ -12420,7 +12717,7 @@ function animationTick(now){
     $("mobileStopRoute").onclick=()=>{mobileFinishRecord();if(mobileReplay){mobileReplay=null;$("mobileRouteStatus").textContent="Replay stopped.";stopAllVoices();}};
     $("mobileImportRoute").onclick=()=>$("mobileRouteFile").click();$("mobileRouteFile").onchange=async()=>{const f=$("mobileRouteFile").files[0];if(!f)return;try{const r=JSON.parse(await f.text());if(!mobileValidRoute(r))throw Error("Invalid .cityroute");mobileRoutes.unshift(r);mobileSaveRoutes();mobileDrawRoutes();}catch(e){$("mobileRouteStatus").textContent=e.message;}$("mobileRouteFile").value="";};
     document.addEventListener("visibilitychange",()=>{if(!document.hidden){pwaKeepAwake();}if(document.hidden&&mobileRouteRecord){try{localStorage.setItem("cityscore.route.draft",JSON.stringify({...mobileRouteRecord,start:undefined,last:undefined}));}catch(e){}}});
-    mobileSend("listBank");pwaLoadBank();mobileDrawRoutes();mobileUpdateSoundSettings();mobileView("map");vehicleSelectionInitialized=true;walkMode=true;
+    mobileInitCompass();mobileSend("listBank");pwaLoadBank();mobileDrawRoutes();mobileUpdateSoundSettings();mobileView("map");vehicleSelectionInitialized=true;walkMode=true;
   }
 
   // ------------------------------------------------------------
@@ -12446,7 +12743,7 @@ function animationTick(now){
   mobileInit();
   animationFrame=requestAnimationFrame(animationTick);
 
-  log("CITY SCORE PWA FIELD TEST 02 ready.");
+  log("CITY SCORE PWA FIELD TEST 04 ready.");
   log("No MIDI / MPE. Audio only.","audio");
   log("OSM is read by a sideways read-head line at the selected vehicle — not by front/back radius.","osm");
   log("Trigger data is RAW OSM only: real building footprints plus selected physical point objects.","osm");

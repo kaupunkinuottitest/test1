@@ -1,5 +1,5 @@
 // CITY SCORE PWA. Cache the app shell; live map, GPS and HSL remain network-dependent.
-const CACHE='city-score-pwa-field-test-02-v1';
+const CACHE='city-score-pwa-field-test-04-v1';
 const SHELL=['./','./index.html','./manifest.webmanifest','./icon-180.png','./icon-192.png','./icon-512.png'];
 const CDN=['https://unpkg.com/maplibre-gl@5/dist/maplibre-gl.css','https://unpkg.com/maplibre-gl@5/dist/maplibre-gl.js','https://unpkg.com/mqtt/dist/mqtt.min.js'];
 self.addEventListener('install',event=>event.waitUntil((async()=>{const c=await caches.open(CACHE);await c.addAll(SHELL.map(p=>new Request(new URL(p,self.registration.scope),{cache:'reload'})));await self.skipWaiting();})()));
